@@ -35,8 +35,15 @@ def lcs_recursive(seq1, seq2):
     # Hint: If last characters match, LCS length = 1 + LCS of remaining sequences
     # Hint: If last characters don't match, try removing last char from each sequence, take max
     
-    pass  # Delete this and write your code
-
+    if len(seq1) == 0 or len(seq2) == 0:
+        return 0
+    
+    if seq1[-1] == seq2[-1]:
+        return 1 + lcs_recursive(seq1[:-1],seq2[:-1])
+    else:
+        option1 = lcs_recursive(seq1,seq2[:-1])
+        option2 = lcs_recursive(seq1[:-1],seq2)
+        return max(option1,option2)
 
 # ============================================================================
 # PART 2: MEMOIZATION (TOP-DOWN WITH CACHING)
@@ -65,7 +72,26 @@ def lcs_memoization(seq1, seq2):
     # Hint: Check cache before computing, store result before returning
     # Hint: You may want to create a helper function that takes indices
     
-    pass  # Delete this and write your code
+    def helper(len1,len2):
+        cache = {}
+        
+        if (len1,len2) in cache.keys():
+            return cache[(len1,len2)]
+        else:
+            if len1 == 0 or len2 == 0:
+                return 0
+    
+            if seq1[len1-1] == seq2[len2-1]:
+                result = 1 + helper(len1-1,len2-1)
+            else:
+                option1 = helper(len1,len2-1)
+                option2 = helper(len1-1,len2)
+                result =  max(option1,option2)
+            cache[(len1,len2)] = result
+            return result
+
+    return helper(len(seq1),len(seq2))
+
 
 
 # ============================================================================
@@ -96,7 +122,19 @@ def lcs_tabulation(seq1, seq2):
     # Hint: If characters match: dp[i][j] = dp[i-1][j-1] + 1
     # Hint: If characters don't match: dp[i][j] = max(dp[i-1][j], dp[i][j-1])
     
-    pass  # Delete this and write your code
+    rows = len(seq1)
+    columns = len(seq2)
+
+    table = [[0 for i in range(columns+1)] for j in range(rows+1)]
+
+    for row in range(1,rows+1):
+        for column in range(1,columns+1):
+            if seq1[row-1] == seq2[column-1]:
+                table[row][column] = 1+ table[row-1][column-1]
+            else:
+                table[row][column] = max(table[row-1][column],table[row][column-1])
+    
+    return table[rows][columns]
 
 
 # ============================================================================
@@ -240,8 +278,8 @@ if __name__ == "__main__":
     
     # Uncomment these as you complete each part:
     
-    # test_small_cases()
-    # time_recursive()
-    # compare_all_approaches()
+    #test_small_cases()
+    #time_recursive()
+    compare_all_approaches()
     
     print("\n⚠ Uncomment the test functions in the main block to run tests!")
